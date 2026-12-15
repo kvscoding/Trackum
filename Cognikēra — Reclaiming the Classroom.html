@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cognikēra — Reclaiming the Indian Classroom</title>
+
+  <!-- Google Fonts: Syne, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       COGNIKĒRA DESIGN TOKENS — DUAL POLARITY (STUDIO MATTE vs OBSIDIAN LAB)
+       ========================================================================== */
+    :root {
+      --bg-primary: #f2f1ed;
+      --bg-secondary: #e7e5df;
+      --bg-elevated: rgba(255, 255, 255, 0.72);
+      --bg-card: #eceae4;
+      --text-primary: #111215;
+      --text-secondary: #4e525d;
+      --text-muted: #7c808d;
+      --border-hairline: rgba(17, 18, 21, 0.12);
+      --border-strong: rgba(17, 18, 21, 0.28);
+      --accent-primary: #1b4dff;
+      --accent-glow: rgba(27, 77, 255, 0.22);
+      --accent-secondary: #0d9488;
+      --ceramic-shadow: 0 20px 50px -12px rgba(17, 18, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --deboss-shadow: 0 2px 0 rgba(255, 255, 255, 0.95), 0 -1px 1px rgba(17, 18, 21, 0.18);
+      --chrome-gradient: linear-gradient(135deg, #0b0c0e 0%, #3a404d 28%, #101216 52%, #596378 78%, #0c0d10 100%);
+      --grid-line: rgba(17, 18, 21, 0.055);
+      --prism-tint: rgba(255, 255, 255, 0.45);
+    }
+
+    [data-theme="obsidian"] {
+      --bg-primary: #090a0d;
+      --bg-secondary: #101218;
+      --bg-elevated: rgba(18, 21, 29, 0.76);
+      --bg-card: #12151e;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #646b7a;
+      --border-hairline: rgba(243, 244, 246, 0.11);
+      --border-strong: rgba(243, 244, 246, 0.26);
+      --accent-primary: #4f7cff;
+      --accent-glow: rgba(79, 124, 255, 0.32);
+      --accent-secondary: #2dd4bf;
+      --ceramic-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --deboss-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 1px 1px rgba(255, 255, 255, 0.12);
+      --chrome-gradient: linear-gradient(135deg, #ffffff 0%, #9aa4b8 30%, #ffffff 54%, #687592 78%, #e5e9f2 100%);
+      --grid-line: rgba(255, 255, 255, 0.045);
+      --prism-tint: rgba(18, 22, 33, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s ease;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    /* Subtle ceramic grain overlay */
+    .ceramic-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .font-syne { font-family: 'Syne', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* ==========================================================================
+       LIQUID CHROME & DEBOSSED STUDIO TYPOGRAPHY
+       ========================================================================== */
+    .chrome-wordmark {
+      background: var(--chrome-gradient);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: chromeShift 9s ease-in-out infinite;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.12));
+      user-select: none;
+      transition: letter-spacing 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease-out;
+    }
+
+    @keyframes chromeShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .debossed-pill {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--ceramic-shadow);
+    }
+
+    .ceramic-panel {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--ceramic-shadow);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background-color 0.55s ease;
+    }
+
+    .ceramic-panel:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       SCROLL-LINKED KINETIC MARQUEE
+       ========================================================================== */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+
+    /* ==========================================================================
+       OPTICAL X-RAY PRISM SLIDER
+       ========================================================================== */
+    .xray-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.5rem;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--ceramic-shadow);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .prism-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, transparent, var(--accent-primary), #38bdf8, var(--accent-primary), transparent);
+      box-shadow: 0 0 24px 4px var(--accent-glow);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .prism-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: var(--prism-tint);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), inset 0 0 12px rgba(79, 124, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .prism-handle:active {
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* Blueprint grid background */
+    .architectural-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    }
+
+    /* Pulse beacon */
+    @keyframes pulseBeacon {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.65); opacity: 0.35; }
+    }
+    .beacon-dot {
+      animation: pulseBeacon 2.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+  <!-- Subtle tactile ceramic surface grain -->
+  <div class="ceramic-grain" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       FLOATING ARCHITECTURAL TOP HUD (Navigation, Audio & Theme Polarity)
+       ======================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 pt-4 sm:pt-6 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <!-- Brand Telemetry Pill -->
+      <a href="#hero" data-cursor="ORIGIN" class="magnetic-target pointer-events-auto debossed-pill rounded-full px-4 py-2.5 flex items-center gap-3 group">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="beacon-dot absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5" style="background-color: var(--accent-primary);"></span>
+        </span>
+        <span class="font-syne font-bold tracking-tight text-sm sm:text-base">cognikēra</span>
+        <span class="hidden md:inline-block font-mono-tech text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full border" style="border-color: var(--border-hairline); color: var(--text-secondary);">
+          SYS // 0.1-ALPHA
+        </span>
+      </a>
+
+      <!-- Center Quick Jump Links (Desktop) -->
+      <nav class="hidden lg:flex pointer-events-auto debossed-pill rounded-full px-2 py-1.5 items-center gap-1">
+        <a href="#paradigm" data-cursor="SCAN" class="magnetic-target px-4 py-1.5 rounded-full text-xs font-mono-tech uppercase tracking-wider transition-colors hover:bg-black/5 dark:hover:bg-white/5" style="color: var(--text-secondary);">01. Paradigm Lens</a>
+        <a href="#architecture" data-cursor="EXPLORE" class="magnetic-target px-4 py-1.5 rounded-full text-xs font-mono-tech uppercase tracking-wider transition-colors hover:bg-black/5 dark:hover:bg-white/5" style="color: var(--text-secondary);">02. Architecture</a>
+        <a href="#seed-node" data-cursor="CALIBRATE" class="magnetic-target px-4 py-1.5 rounded-full text-xs font-mono-tech uppercase tracking-wider transition-colors hover:bg-black/5 dark:hover:bg-white/5" style="color: var(--text-secondary);">03. Seed Node</a>
+      </nav>
+
+      <!-- Right Controls: Acoustic Synth Toggle + Polarity Switch -->
+      <div class="pointer-events-auto flex items-center gap-2 sm:gap-3">
+        <!-- Acoustic Toggle -->
+        <button id="audio-toggle" type="button" data-cursor="SOUND" aria-label="Toggle synthetic audio feedback" class="magnetic-target debossed-pill rounded-full p-2.5 sm:px-3.5 sm:py-2.5 flex items-center gap-2 text-xs font-mono-tech uppercase tracking-wider transition-transform active:scale-95">
+          <svg id="audio-icon-on" class="w-4 h-4 hidden" style="color: var(--accent-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="audio-icon-off" class="w-4 h-4" style="color: var(--text-secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+          <span id="audio-label" class="hidden sm:inline" style="color: var(--text-secondary);">MUTED</span>
+        </button>
+
+        <!-- Polarity Switch: STUDIO MATTE vs OBSIDIAN LAB -->
+        <button id="theme-toggle" type="button" data-cursor="POLARITY" aria-label="Switch visual polarity" class="magnetic-target debossed-pill rounded-full px-3.5 sm:px-4 py-2.5 flex items-center gap-2.5 text-xs font-mono-tech uppercase tracking-wider transition-transform active:scale-95">
+          <span id="polarity-indicator" class="w-2.5 h-2.5 rounded-full border border-current transition-colors" style="background-color: #111215;"></span>
+          <span id="polarity-label" class="font-medium">STUDIO MATTE</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SECTION 1: HERO INTERACTIVE CANVAS ("Chalkboard-to-Circuit Morph")
+       ======================================================================== -->
+  <section id="hero" class="relative min-h-screen w-full flex flex-col justify-between overflow-hidden pt-28 pb-8 px-4 sm:px-8">
+    <!-- Full-Viewport Interactive Neural & Origami Morph Canvas -->
+    <canvas id="neural-hero-canvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+    <!-- Top Metadata Readout -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pt-2 pointer-events-none">
+      <div class="font-mono-tech text-[11px] uppercase tracking-[0.2em] flex items-center gap-2.5" style="color: var(--text-secondary);">
+        <span class="inline-block w-6 h-[1px]" style="background-color: var(--border-strong);"></span>
+        <span>BHARAT CLASSROOM INITIATIVE // EST. 2026</span>
+      </div>
+      <div id="hero-telemetry" class="font-mono-tech text-[11px] uppercase tracking-[0.18em] px-3 py-1 rounded-full debossed-pill" style="color: var(--text-secondary);">
+        SYNAPSE FIELD: <span id="node-energy-readout" style="color: var(--accent-primary);">ACTIVE — AMBIENT ORIGAMI LATTICE</span>
+      </div>
+    </div>
+
+    <!-- Centerpiece Liquid-Chrome Typography & Manifesto -->
+    <div class="relative z-10 max-w-6xl w-full mx-auto my-auto text-center py-12 pointer-events-none">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full debossed-pill mb-6 sm:mb-8">
+        <span class="font-mono-tech text-[11px] uppercase tracking-[0.22em] font-medium" style="color: var(--accent-primary);">
+          COMING SOON • SCHOOL-NATIVE INTELLIGENCE
+        </span>
+      </div>
+
+      <!-- Kinetic Variable-Kerning Liquid Chrome Wordmark -->
+      <h1 id="kinetic-wordmark" class="chrome-wordmark font-syne font-extrabold text-[15vw] sm:text-[12.5vw] lg:text-[10.5rem] leading-[0.92] tracking-[-0.04em] mx-auto">
+        cognikēra
+      </h1>
+
+      <p class="mt-6 sm:mt-8 max-w-2xl mx-auto text-base sm:text-xl md:text-2xl font-normal leading-relaxed px-2" style="color: var(--text-secondary);">
+        Replacing passive coaching-factory memorization with <span class="font-semibold" style="color: var(--text-primary);">tactile, first-principles curiosity</span> directly inside Indian school classrooms.
+      </p>
+
+      <!-- Primary Interactive CTA Pill -->
+      <div class="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-4 pointer-events-auto">
+        <a href="#seed-node" data-cursor="INITIATE" class="magnetic-target group relative inline-flex items-center gap-3 px-7 py-4 rounded-full font-medium text-sm sm:text-base text-white shadow-xl transition-all duration-300 hover:scale-[1.03] active:scale-95" style="background-color: var(--accent-primary); box-shadow: 0 14px 34px -8px var(--accent-glow);">
+          <span>Calibrate Your Seed Node</span>
+          <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </a>
+
+        <a href="#paradigm" data-cursor="INSPECT" class="magnetic-target debossed-pill inline-flex items-center gap-2.5 px-6 py-4 rounded-full font-mono-tech text-xs sm:text-sm uppercase tracking-wider transition-transform hover:scale-[1.02] active:scale-95">
+          <span>Inspect Paradigm Shift</span>
+          <span class="text-xs opacity-60">↓</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Prompt & Live Coordinates -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t pointer-events-none" style="border-color: var(--border-hairline);">
+      <div class="font-mono-tech text-[11px] uppercase tracking-widest" style="color: var(--text-muted);">
+        [NEURAL FIELD] AUTONOMOUSLY TRANSMUTING EXAM BUBBLES INTO ORIGAMI SYNAPSES
+      </div>
+      <div id="coord-readout" class="font-mono-tech text-[11px] uppercase tracking-widest" style="color: var(--text-muted);">
+        FIELD // HARMONIC WAVE • MODE: AMBIENT
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCROLL-LINKED KINETIC MARQUEE RIBBON
+       ======================================================================== -->
+  <div class="relative w-full py-4 sm:py-5 border-y overflow-hidden select-none" style="border-color: var(--border-hairline); background-color: var(--bg-secondary);">
+    <div id="kinetic-marquee" class="marquee-track items-center gap-8 font-syne font-bold text-lg sm:text-2xl tracking-tight uppercase">
+      <span>RECLAIMING THE CLASSROOM</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>BEYOND COACHING FACTORIES</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>cognikēra</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>TACTILE FIRST-PRINCIPLES</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>SCHOOL-NATIVE INTELLIGENCE</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <!-- Duplicated seamlessly -->
+      <span>RECLAIMING THE CLASSROOM</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>BEYOND COACHING FACTORIES</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>cognikēra</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>TACTILE FIRST-PRINCIPLES</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+      <span>SCHOOL-NATIVE INTELLIGENCE</span>
+      <span class="font-mono-tech text-sm" style="color: var(--accent-primary);">✦</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SECTION 2: CURRICULUM RE-ENGINEERED — OPTICAL X-RAY PRISM LENS
+       ======================================================================== -->
+  <section id="paradigm" class="relative py-20 sm:py-32 px-4 sm:px-8 architectural-grid">
+    <div class="max-w-7xl mx-auto">
+      <!-- Section Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-16">
+        <div>
+          <div class="font-mono-tech text-xs uppercase tracking-[0.22em] mb-3" style="color: var(--accent-primary);">
+            01 // OPTICAL PARADIGM LENS
+          </div>
+          <h2 class="font-syne font-bold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05]">
+            Drag the prism to decode<br class="hidden sm:inline" /> the classroom shift.
+          </h2>
+        </div>
+        <p class="max-w-md text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+          For decades, Indian students outsourced real understanding to afternoon rote factories. Slide the optical lens across the specimen below to inspect how <strong style="color: var(--text-primary);">cognikēra</strong> re-architects daily learning inside the school bell.
+        </p>
+      </div>
+
+      <!-- Interactive Optical Split-Veil Container -->
+      <div id="xray-box" class="xray-container relative w-full h-[520px] sm:h-[560px]" data-cursor="DRAG PRISM">
+        <!-- LAYER A (BOTTOM / RIGHT): COGNIKĒRA OS (Adaptive Visual Intuition) -->
+        <div class="absolute inset-0 w-full h-full p-6 sm:p-12 flex flex-col justify-between" style="background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-primary) 100%);">
+          <!-- Interactive Live Geometry Canvas inside Cognikēra Layer -->
+          <canvas id="cognikera-xray-canvas" class="absolute inset-0 w-full h-full opacity-80 pointer-events-none"></canvas>
+
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase tracking-widest font-semibold text-white" style="background-color: var(--accent-primary);">
+              <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+              COGNIKĒRA OS // ACTIVE CURIOSITY
+            </span>
+            <span class="font-mono-tech text-xs uppercase tracking-widest" style="color: var(--accent-primary);">
+              ARCHITECTURE: SCHOOL-NATIVE &amp; TACTILE
+            </span>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 my-auto py-6">
+            <div class="ceramic-panel rounded-2xl p-5 sm:p-6">
+              <div class="font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--accent-primary);">01 / VISUAL INTUITION</div>
+              <h3 class="font-syne font-bold text-lg sm:text-xl mb-2">Interactive Concept Physics</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+                Students manipulate live mathematical &amp; scientific models with their hands before ever memorizing a formula.
+              </p>
+            </div>
+            <div class="ceramic-panel rounded-2xl p-5 sm:p-6">
+              <div class="font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--accent-secondary);">02 / SCHOOL-NATIVE CORE</div>
+              <h3 class="font-syne font-bold text-lg sm:text-xl mb-2">Zero Evening Burnout</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+                Deep mastery happens during regular school periods—eliminating the need for 4-hour post-school coaching marathons.
+              </p>
+            </div>
+            <div class="ceramic-panel rounded-2xl p-5 sm:p-6">
+              <div class="font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--accent-primary);">03 / MENTOR TELEMETRY</div>
+              <h3 class="font-syne font-bold text-lg sm:text-xl mb-2">Teacher Superpowers</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+                Real-time conceptual heatmaps reveal exactly where a student's intuition stalls, turning teachers into studio mentors.
+              </p>
+            </div>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between text-xs font-mono-tech uppercase tracking-widest" style="color: var(--text-secondary);">
+            <span>OUTCOME: CREATORS &amp; PROBLEM SOLVERS</span>
+            <span>RETENTION: 94% FIRST-PRINCIPLES</span>
+          </div>
+        </div>
+
+        <!-- LAYER B (TOP / LEFT CLIPPED): LEGACY ROTE SYSTEM -->
+        <div id="xray-legacy-layer" class="absolute inset-0 w-full h-full p-6 sm:p-12 flex flex-col justify-between" style="clip-path: inset(0 50% 0 0); background-color: var(--bg-secondary);">
+          <!-- Rigid OMR / Chalkboard Grid Pattern -->
+          <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(var(--text-muted) 1.25px, transparent 1.25px); background-size: 18px 18px;"></div>
+
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase tracking-widest border" style="border-color: var(--border-strong); color: var(--text-secondary); background: var(--bg-primary);">
+              LEGACY ROTE SYSTEM // 1990–2025
+            </span>
+            <span class="font-mono-tech text-xs uppercase tracking-widest" style="color: var(--text-muted);">
+              STATUS: PASSIVE MEMORIZATION
+            </span>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 my-auto py-6">
+            <div class="rounded-2xl p-5 sm:p-6 border border-dashed" style="border-color: var(--border-strong); background: var(--bg-primary);">
+              <div class="font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--text-muted);">ERR_01 / BLIND RECALL</div>
+              <h3 class="font-syne font-bold text-lg sm:text-xl mb-2 opacity-75">Formula Drilling &amp; OMR Sheets</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-muted);">
+                400+ pages of disconnected derivations memorized without ever witnessing how the underlying system behaves.
+              </p>
+            </div>
+            <div class="rounded-2xl p-5 sm:p-6 border border-dashed" style="border-color: var(--border-strong); background: var(--bg-primary);">
+              <div class="font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--text-muted);">ERR_02 / PARALLEL FACTORY</div>
+              <h3 class="font-syne font-bold text-lg sm:text-xl mb-2 opacity-75">Coaching Dependency</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-muted);">
+                Schools reduced to attendance checkpoints while exhausted teenagers commute to crowded evening test-prep centers.
+              </p>
+            </div>
+            <div class="rounded-2xl p-5 sm:p-6 border border-dashed" style="border-color: var(--border-strong); background: var(--bg-primary);">
+              <div class="font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--text-muted);">ERR_03 / ONE-SIZE-FITS-NONE</div>
+              <h3 class="font-syne font-bold text-lg sm:text-xl mb-2 opacity-75">Standardized Silence</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-muted);">
+                60 students copying identical blackboard notes at the same pace—rewarding obedience over original inquiry.
+              </p>
+            </div>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between text-xs font-mono-tech uppercase tracking-widest" style="color: var(--text-muted);">
+            <span>OUTCOME: EXAM ANXIETY &amp; FORGETTING CURVE</span>
+            <span>CURIOSITY INDEX: CRITICAL LOW</span>
+          </div>
+        </div>
+
+        <!-- GLOWING OPTICAL PRISM DIVIDER -->
+        <div id="prism-divider" class="prism-divider" style="left: 50%;">
+          <div id="prism-handle" class="prism-handle" title="Drag left or right">
+            <svg class="w-5 h-5" style="color: var(--text-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3m8-6l3 3-3 3" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Preset Lens Buttons for One-Tap Accessibility -->
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--text-muted);">
+          OPTICAL SPLIT RATIO: <span id="prism-percent-readout" style="color: var(--text-primary);">50% LEGACY / 50% COGNIKĒRA</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-prism-snap="88" class="prism-snap-btn magnetic-target debossed-pill px-3.5 py-1.5 rounded-full font-mono-tech text-[11px] uppercase tracking-wider">Inspect Legacy</button>
+          <button type="button" data-prism-snap="50" class="prism-snap-btn magnetic-target debossed-pill px-3.5 py-1.5 rounded-full font-mono-tech text-[11px] uppercase tracking-wider">50 / 50 Split</button>
+          <button type="button" data-prism-snap="12" class="prism-snap-btn magnetic-target debossed-pill px-3.5 py-1.5 rounded-full font-mono-tech text-[11px] uppercase tracking-wider" style="color: var(--accent-primary);">Reveal Cognikēra</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 3: KINETIC NEURAL ARCHITECTURE PILLARS
+       ======================================================================== -->
+  <section id="architecture" class="relative py-20 sm:py-28 px-4 sm:px-8 border-t" style="border-color: var(--border-hairline);">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-3xl mb-14 sm:mb-20">
+        <div class="font-mono-tech text-xs uppercase tracking-[0.22em] mb-3" style="color: var(--accent-primary);">
+          02 // TACTILE SYSTEM ARCHITECTURE
+        </div>
+        <h2 class="font-syne font-bold text-3xl sm:text-5xl tracking-tight leading-[1.08]">
+          Built for the desk, the lab, and the curious mind.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Pillar 1 -->
+        <article class="ceramic-panel rounded-3xl p-7 sm:p-9 flex flex-col justify-between group">
+          <div>
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-8 border transition-transform duration-500 group-hover:rotate-12" style="border-color: var(--border-strong); background: var(--bg-primary);">
+              <svg class="w-6 h-6" style="color: var(--accent-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+              </svg>
+            </div>
+            <div class="font-mono-tech text-xs uppercase tracking-widest mb-2" style="color: var(--text-muted);">MODULE // 01</div>
+            <h3 class="font-syne font-bold text-2xl mb-3">Tactile Simulation Canvas</h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+              Every NCERT &amp; foundational STEM concept transformed into an interactive spatial sandbox. Pull vectors, bend light rays, and assemble molecular structures directly in class.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-widest" style="border-color: var(--border-hairline); color: var(--accent-primary);">
+            <span>ZERO PASSIVE VIDEO</span>
+            <span>60FPS WEBGL</span>
+          </div>
+        </article>
+
+        <!-- Pillar 2 -->
+        <article class="ceramic-panel rounded-3xl p-7 sm:p-9 flex flex-col justify-between group">
+          <div>
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-8 border transition-transform duration-500 group-hover:rotate-12" style="border-color: var(--border-strong); background: var(--bg-primary);">
+              <svg class="w-6 h-6" style="color: var(--accent-secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div class="font-mono-tech text-xs uppercase tracking-widest mb-2" style="color: var(--text-muted);">MODULE // 02</div>
+            <h3 class="font-syne font-bold text-2xl mb-3">Socratic AI Studio Companion</h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+              Never hands out final answers to copy. Instead, it diagnoses conceptual blind spots and asks the exact right guiding question to unlock a student's own "aha!" breakthrough.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-widest" style="border-color: var(--border-hairline); color: var(--accent-secondary);">
+            <span>SOCRATIC ENGINE</span>
+            <span>MULTILINGUAL</span>
+          </div>
+        </article>
+
+        <!-- Pillar 3 -->
+        <article class="ceramic-panel rounded-3xl p-7 sm:p-9 flex flex-col justify-between group">
+          <div>
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-8 border transition-transform duration-500 group-hover:rotate-12" style="border-color: var(--border-strong); background: var(--bg-primary);">
+              <svg class="w-6 h-6" style="color: var(--accent-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div class="font-mono-tech text-xs uppercase tracking-widest mb-2" style="color: var(--text-muted);">MODULE // 03</div>
+            <h3 class="font-syne font-bold text-2xl mb-3">School-First Operating Layer</h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+              Designed seamlessly for Indian schools across Tier-1 to Tier-3 cities—working offline-first on classroom tablets and smartboards so schools reclaim their primacy.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-widest" style="border-color: var(--border-hairline); color: var(--accent-primary);">
+            <span>OFFLINE-RESILIENT</span>
+            <span>NEP 2020 ALIGNED</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 4: INTERACTIVE "SEED NODE" CALIBRATION & GENERATIVE SIGIL TERMINAL
+       ======================================================================== -->
+  <section id="seed-node" class="relative py-20 sm:py-32 px-4 sm:px-8 architectural-grid border-t" style="border-color: var(--border-hairline);">
+    <div class="max-w-6xl mx-auto">
+      <div class="ceramic-panel rounded-[2rem] p-6 sm:p-12 lg:p-14 relative overflow-hidden">
+        <!-- Live Telemetry Ticker Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b font-mono-tech text-[11px] uppercase tracking-widest" style="border-color: var(--border-hairline); color: var(--text-secondary);">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="telemetry-ticker">PILOT COHORT 01 // INITIALIZING SCHOOL-NATIVE NODES</span>
+          </div>
+          <div>COHORT CAPACITY: <span style="color: var(--accent-primary);">LIMITED EARLY ACCESS</span></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Column: Role Calibration & Input Form -->
+          <div class="lg:col-span-7">
+            <div class="font-mono-tech text-xs uppercase tracking-[0.22em] mb-3" style="color: var(--accent-primary);">
+              03 // SEED NODE CALIBRATION
+            </div>
+            <h2 class="font-syne font-bold text-3xl sm:text-5xl tracking-tight leading-[1.06] mb-4">
+              Mint your cryptographic<br />Pilot Access Sigil.
+            </h2>
+            <p class="text-sm sm:text-base leading-relaxed mb-8" style="color: var(--text-secondary);">
+              Select your classroom role and register your node. Our synthesizer will generate a unique geometric sigil bound to your identity for Pilot Cohort 01.
+            </p>
+
+            <form id="seed-node-form" class="space-y-6" novalidate>
+              <!-- Role Selector Pills -->
+              <div>
+                <label class="block font-mono-tech text-[11px] uppercase tracking-widest mb-3" style="color: var(--text-secondary);">
+                  STEP 01 // SELECT NODE ARCHETYPE
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="radiogroup" aria-label="Select your role">
+                  <button type="button" data-role="STUDENT" class="role-btn magnetic-target active-role px-3 py-3 rounded-xl font-mono-tech text-xs uppercase tracking-wider border text-center transition-all" style="border-color: var(--accent-primary); background-color: var(--accent-glow); color: var(--text-primary);">
+                    Student
+                  </button>
+                  <button type="button" data-role="EDUCATOR" class="role-btn magnetic-target px-3 py-3 rounded-xl font-mono-tech text-xs uppercase tracking-wider border text-center transition-all" style="border-color: var(--border-hairline); color: var(--text-secondary);">
+                    Educator
+                  </button>
+                  <button type="button" data-role="PRINCIPAL" class="role-btn magnetic-target px-3 py-3 rounded-xl font-mono-tech text-xs uppercase tracking-wider border text-center transition-all" style="border-color: var(--border-hairline); color: var(--text-secondary);">
+                    Principal
+                  </button>
+                  <button type="button" data-role="BUILDER" class="role-btn magnetic-target px-3 py-3 rounded-xl font-mono-tech text-xs uppercase tracking-wider border text-center transition-all" style="border-color: var(--border-hairline); color: var(--text-secondary);">
+                    Builder
+                  </button>
+                </div>
+              </div>
+
+              <!-- Email & Institution Input -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="node-email" class="block font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--text-secondary);">
+                    STEP 02 // COORDINATE EMAIL *
+                  </label>
+                  <input id="node-email" type="email" required placeholder="arjun@school.edu.in" class="w-full px-4 py-3.5 rounded-xl font-mono-tech text-sm border outline-none transition-all focus:ring-2" style="background: var(--bg-primary); border-color: var(--border-strong); color: var(--text-primary); --tw-ring-color: var(--accent-primary);" />
+                </div>
+                <div>
+                  <label for="node-org" class="block font-mono-tech text-[11px] uppercase tracking-widest mb-2" style="color: var(--text-secondary);">
+                    SCHOOL / CITY (OPTIONAL)
+                  </label>
+                  <input id="node-org" type="text" placeholder="e.g. Indore / Bengaluru" class="w-full px-4 py-3.5 rounded-xl font-mono-tech text-sm border outline-none transition-all focus:ring-2" style="background: var(--bg-primary); border-color: var(--border-strong); color: var(--text-primary); --tw-ring-color: var(--accent-primary);" />
+                </div>
+              </div>
+
+              <!-- Inline Feedback Banner (Replaces alert()) -->
+              <div id="form-feedback" class="hidden rounded-xl px-4 py-3 font-mono-tech text-xs border" style="border-color: var(--accent-primary); background-color: var(--accent-glow);"></div>
+
+              <!-- Submit Action -->
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <button type="submit" data-cursor="SYNTHESIZE" class="magnetic-target w-full sm:w-auto px-8 py-4 rounded-full font-medium text-sm sm:text-base text-white shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3" style="background-color: var(--accent-primary); box-shadow: 0 12px 30px -6px var(--accent-glow);">
+                  <span>Synthesize Seed Key &amp; Join Waitlist</span>
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+
+                <button id="copy-sigil-btn" type="button" data-cursor="COPY HASH" class="hidden magnetic-target debossed-pill px-5 py-3.5 rounded-full font-mono-tech text-xs uppercase tracking-wider transition-transform active:scale-95">
+                  Copy Node Hash
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Column: Real-Time Generative Geometric Sigil Visualizer -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="relative w-full max-w-[360px] aspect-square rounded-3xl border p-4 flex flex-col items-center justify-between" style="background: var(--bg-primary); border-color: var(--border-strong); box-shadow: var(--ceramic-shadow);">
+              <div class="w-full flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">
+                <span>SIGIL GENERATOR</span>
+                <span id="sigil-status-badge" style="color: var(--accent-primary);">LIVE PREVIEW</span>
+              </div>
+
+              <!-- Generative Sigil Canvas -->
+              <canvas id="sigil-canvas" class="w-full h-full max-h-[250px] my-auto"></canvas>
+
+              <div class="w-full pt-2 border-t flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-widest" style="border-color: var(--border-hairline); color: var(--text-secondary);">
+                <span id="sigil-role-tag">ROLE: STUDENT</span>
+                <span id="sigil-hash-tag">HASH: 0xCGK01</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="py-12 px-4 sm:px-8 border-t" style="border-color: var(--border-hairline);">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="font-syne font-extrabold text-xl tracking-tight">cognikēra</span>
+        <span class="font-mono-tech text-xs uppercase tracking-widest" style="color: var(--text-muted);">// REIMAGINING INDIAN CLASSROOMS</span>
+      </div>
+      <div class="font-mono-tech text-xs uppercase tracking-widest text-center sm:text-right" style="color: var(--text-muted);">
+        © 2026 COGNIKĒRA LABS. CRAFTED WITH FIRST PRINCIPLES.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE PHYSICS, AUDIO SYNTHESIS, OPTICAL PRISM & SIGIL ENGINE
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ------------------------------------------------------------------------
+       CONFIGURATION: REAL EMAIL DELIVERY (WEB3FORMS) & CLOUD PERSISTENCE
+       Get your free access key at https://web3forms.com for shaurya.vidyora@gmail.com
+       ------------------------------------------------------------------------ */
+    const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
+    const FOUNDER_EMAIL = "shaurya.vidyora@gmail.com";
+
+    // Optional cloud database persistence (initializes cleanly if environment config is present)
+    let db = null;
+    let authUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'cognikera-waitlist';
+
+    async function initCloudStorage() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          const auth = getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            authUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            authUser = cred.user;
+          }
+        }
+      } catch (err) {
+        console.warn("Cloud database unavailable, relying on Web3Forms / mailto dispatch:", err);
+      }
+    }
+    initCloudStorage();
+
+    /* ------------------------------------------------------------------------
+       1. WEB AUDIO API ACOUSTIC SYNTHESIZER (FIXES MUTE / UNMUTE CONTROL)
+       ------------------------------------------------------------------------ */
+    const SoundEngine = {
+      ctx: null,
+      enabled: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        const iconOn = document.getElementById('audio-icon-on');
+        const iconOff = document.getElementById('audio-icon-off');
+        const label = document.getElementById('audio-label');
+        const btn = document.getElementById('audio-toggle');
+
+        if (this.enabled) {
+          this.init();
+          if (iconOn) iconOn.classList.remove('hidden');
+          if (iconOff) iconOff.classList.add('hidden');
+          if (label) {
+            label.textContent = 'SOUND ON';
+            label.style.color = 'var(--accent-primary)';
+          }
+          if (btn) btn.style.borderColor = 'var(--accent-primary)';
+          // Play confirmation harmonic triad chime immediately on unmute
+          this.playChime(523.25, 0.25);
+          setTimeout(() => this.playChime(659.25, 0.3), 75);
+        } else {
+          if (iconOn) iconOn.classList.add('hidden');
+          if (iconOff) iconOff.classList.remove('hidden');
+          if (label) {
+            label.textContent = 'MUTED';
+            label.style.color = 'var(--text-secondary)';
+          }
+          if (btn) btn.style.borderColor = 'var(--border-hairline)';
+        }
+      },
+
+      playClick(freq = 720) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.045);
+
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      },
+
+      playChime(freq = 587.33, duration = 0.35) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const oscHarmonic = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        oscHarmonic.type = 'sine';
+        oscHarmonic.frequency.setValueAtTime(freq * 1.5, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        oscHarmonic.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        oscHarmonic.start(now);
+        osc.stop(now + duration + 0.02);
+        oscHarmonic.stop(now + duration + 0.02);
+      }
+    };
+
+    const audioToggleBtn = document.getElementById('audio-toggle');
+    if (audioToggleBtn) {
+      audioToggleBtn.addEventListener('click', () => SoundEngine.toggle());
+    }
+
+    /* ------------------------------------------------------------------------
+       2. DUAL-POLARITY THEME SWITCH ("STUDIO MATTE" <-> "OBSIDIAN LAB")
+       ------------------------------------------------------------------------ */
+    let currentTheme = document.documentElement.getAttribute('data-theme') || 'studio';
+
+    function getPalette() {
+      const isObsidian = currentTheme === 'obsidian';
+      return {
+        isObsidian,
+        gridStroke: isObsidian ? 'rgba(255, 255, 255, 0.05)' : 'rgba(17, 18, 21, 0.06)',
+        nodeRote: isObsidian ? 'rgba(156, 163, 175, 0.28)' : 'rgba(78, 82, 93, 0.28)',
+        nodeActive: isObsidian ? '#4f7cff' : '#1b4dff',
+        nodeOrigami: isObsidian ? '#2dd4bf' : '#0d9488',
+        lineSynapse: isObsidian ? 'rgba(79, 124, 255, 0.48)' : 'rgba(27, 77, 255, 0.42)'
+      };
+    }
+
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const polarityLabel = document.getElementById('polarity-label');
+    const polarityIndicator = document.getElementById('polarity-indicator');
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.body.setAttribute('data-theme', theme);
+
+      if (theme === 'obsidian') {
+        if (polarityLabel) polarityLabel.textContent = 'OBSIDIAN LAB';
+        if (polarityIndicator) {
+          polarityIndicator.style.backgroundColor = '#4f7cff';
+          polarityIndicator.style.boxShadow = '0 0 10px rgba(79, 124, 255, 0.8)';
+        }
+      } else {
+        if (polarityLabel) polarityLabel.textContent = 'STUDIO MATTE';
+        if (polarityIndicator) {
+          polarityIndicator.style.backgroundColor = '#111215';
+          polarityIndicator.style.boxShadow = 'none';
+        }
+      }
+      if (typeof drawSigil === 'function') drawSigil();
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const nextTheme = currentTheme === 'studio' ? 'obsidian' : 'studio';
+        applyTheme(nextTheme);
+        SoundEngine.playChime(nextTheme === 'obsidian' ? 440 : 659.25, 0.28);
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       3. AMBIENT HARMONIC WAVE & BUTTON FEEDBACK
+       ---------------------------------------------------------------------- */
+    const coordReadout = document.getElementById('coord-readout');
+    const nodeEnergyReadout = document.getElementById('node-energy-readout');
+
+    document.querySelectorAll('.magnetic-target').forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        SoundEngine.playClick(820);
+      });
+    });
+
+    /* ----------------------------------------------------------------------
+       4. HERO CANVAS: "AMBIENT CHALKBOARD-TO-CIRCUIT / ORIGAMI SYNAPSE MORPH"
+       ---------------------------------------------------------------------- */
+    const heroCanvas = document.getElementById('neural-hero-canvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    let heroWidth = 0;
+    let heroHeight = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let gridNodes = [];
+
+    function initHeroCanvas() {
+      const rect = heroCanvas.parentElement.getBoundingClientRect();
+      heroWidth = rect.width;
+      heroHeight = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      heroCanvas.width = heroWidth * dpr;
+      heroCanvas.height = heroHeight * dpr;
+      heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      gridNodes = [];
+      const spacing = heroWidth < 640 ? 48 : 58;
+      const cols = Math.ceil(heroWidth / spacing) + 1;
+      const rows = Math.ceil(heroHeight / spacing) + 1;
+      const offsetX = (heroWidth - (cols - 1) * spacing) * 0.5;
+      const offsetY = (heroHeight - (rows - 1) * spacing) * 0.5;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const baseX = offsetX + c * spacing;
+          const baseY = offsetY + r * spacing;
+          gridNodes.push({
+            baseX,
+            baseY,
+            x: baseX,
+            y: baseY,
+            morph: 0,
+            phase: (r * 0.45 + c * 0.35),
+            sides: ((r + c) % 3) + 3
+          });
+        }
+      }
+    }
+
+    function renderHeroCanvas(time) {
+      const t = time * 0.001;
+      const palette = getPalette();
+      heroCtx.clearRect(0, 0, heroWidth, heroHeight);
+
+      const waveX = heroWidth * (0.5 + 0.34 * Math.cos(t * 0.42));
+      const waveY = heroHeight * (0.5 + 0.28 * Math.sin(t * 0.56));
+      const influenceRadius = heroWidth < 640 ? 185 : 275;
+      let excitedCount = 0;
+
+      heroCtx.strokeStyle = palette.gridStroke;
+      heroCtx.lineWidth = 1;
+      const step = heroWidth < 640 ? 48 : 58;
+      for (let x = 0; x < heroWidth; x += step) {
+        heroCtx.beginPath();
+        heroCtx.moveTo(x, 0);
+        heroCtx.lineTo(x, heroHeight);
+        heroCtx.stroke();
+      }
+
+      for (let i = 0; i < gridNodes.length; i++) {
+        const n = gridNodes[i];
+        const dx = n.baseX - waveX;
+        const dy = n.baseY - waveY;
+        const dist = Math.hypot(dx, dy);
+
+        const floatX = Math.cos(t * 0.9 + n.phase) * 3.2;
+        const floatY = Math.sin(t * 1.1 + n.phase) * 3.2;
+        n.x = n.baseX + floatX;
+        n.y = n.baseY + floatY;
+
+        if (dist < influenceRadius) {
+          const targetMorph = (1 - dist / influenceRadius) * 0.92;
+          n.morph += (targetMorph - n.morph) * 0.08;
+          if (n.morph > 0.35) excitedCount++;
+        } else {
+          n.morph *= 0.95;
+        }
+      }
+
+      if (nodeEnergyReadout) {
+        nodeEnergyReadout.textContent = `TRANSMUTING ${excitedCount} ROTE NODES → ORIGAMI SYNAPSES`;
+      }
+      if (coordReadout) {
+        coordReadout.textContent = `PHASE // ${t.toFixed(1)}S • ACTIVE SYNAPSES: ${String(excitedCount).padStart(2, '0')}`;
+      }
+
+      heroCtx.lineWidth = 1.15;
+      for (let i = 0; i < gridNodes.length; i++) {
+        const a = gridNodes[i];
+        if (a.morph < 0.18) continue;
+
+        for (let j = i + 1; j < gridNodes.length; j++) {
+          const b = gridNodes[j];
+          if (b.morph < 0.18) continue;
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 92) {
+            const alpha = Math.min(a.morph, b.morph) * (1 - d / 92) * 0.85;
+            heroCtx.strokeStyle = palette.isObsidian
+              ? `rgba(79, 124, 255, ${alpha.toFixed(3)})`
+              : `rgba(27, 77, 255, ${alpha.toFixed(3)})`;
+            heroCtx.beginPath();
+            heroCtx.moveTo(a.x, a.y);
+            heroCtx.lineTo(b.x, b.y);
+            heroCtx.stroke();
+          }
+        }
+      }
+
+      for (let i = 0; i < gridNodes.length; i++) {
+        const n = gridNodes[i];
+        if (n.morph < 0.12) {
+          heroCtx.strokeStyle = palette.nodeRote;
+          heroCtx.lineWidth = 1;
+          heroCtx.beginPath();
+          heroCtx.arc(n.x, n.y, 3.2, 0, Math.PI * 2);
+          heroCtx.stroke();
+        } else {
+          const radius = 3.5 + n.morph * 7.5;
+          const rot = t * 1.4 + n.phase + n.morph * 2.0;
+          heroCtx.save();
+          heroCtx.translate(n.x, n.y);
+          heroCtx.rotate(rot);
+
+          heroCtx.strokeStyle = n.morph > 0.55 ? palette.nodeOrigami : palette.nodeActive;
+          heroCtx.fillStyle = n.morph > 0.55
+            ? (palette.isObsidian ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.14)')
+            : (palette.isObsidian ? 'rgba(79, 124, 255, 0.18)' : 'rgba(27, 77, 255, 0.14)');
+          heroCtx.lineWidth = 1.4;
+
+          heroCtx.beginPath();
+          for (let s = 0; s < n.sides; s++) {
+            const ang = (s / n.sides) * Math.PI * 2;
+            const px = Math.cos(ang) * radius;
+            const py = Math.sin(ang) * radius;
+            if (s === 0) heroCtx.moveTo(px, py);
+            else heroCtx.lineTo(px, py);
+          }
+          heroCtx.closePath();
+          heroCtx.fill();
+          heroCtx.stroke();
+          heroCtx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderHeroCanvas);
+    }
+
+    /* ----------------------------------------------------------------------
+       5. OPTICAL X-RAY PRISM SLIDER & LIVE COGNIKĒRA BACKGROUND WAVE
+       ---------------------------------------------------------------------- */
+    const xrayBox = document.getElementById('xray-box');
+    const legacyLayer = document.getElementById('xray-legacy-layer');
+    const prismDivider = document.getElementById('prism-divider');
+    const prismPercentReadout = document.getElementById('prism-percent-readout');
+    const cogXrayCanvas = document.getElementById('cognikera-xray-canvas');
+    const cogXrayCtx = cogXrayCanvas.getContext('2d');
+
+    let prismPercent = 50;
+    let isDraggingPrism = false;
+
+    function setPrismPosition(pct) {
+      prismPercent = Math.max(4, Math.min(96, pct));
+      const rightClip = 100 - prismPercent;
+      legacyLayer.style.clipPath = `inset(0 ${rightClip}% 0 0)`;
+      prismDivider.style.left = `${prismPercent}%`;
+      if (prismPercentReadout) {
+        prismPercentReadout.textContent = `${Math.round(prismPercent)}% LEGACY / ${Math.round(100 - prismPercent)}% COGNIKĒRA`;
+      }
+    }
+
+    function handlePrismPointer(clientX) {
+      const rect = xrayBox.getBoundingClientRect();
+      const relX = clientX - rect.left;
+      const pct = (relX / rect.width) * 100;
+      setPrismPosition(pct);
+    }
+
+    xrayBox.addEventListener('mousedown', (e) => {
+      isDraggingPrism = true;
+      handlePrismPointer(e.clientX);
+      SoundEngine.playClick(600);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (isDraggingPrism) handlePrismPointer(e.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      isDraggingPrism = false;
+    });
+
+    xrayBox.addEventListener('touchstart', (e) => {
+      isDraggingPrism = true;
+      if (e.touches[0]) handlePrismPointer(e.touches[0].clientX);
+    }, { passive: true });
+    xrayBox.addEventListener('touchmove', (e) => {
+      if (isDraggingPrism && e.touches[0]) handlePrismPointer(e.touches[0].clientX);
+    }, { passive: true });
+    xrayBox.addEventListener('touchend', () => {
+      isDraggingPrism = false;
+    });
+
+    document.querySelectorAll('.prism-snap-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = parseFloat(btn.getAttribute('data-prism-snap'));
+        setPrismPosition(target);
+        SoundEngine.playChime(587.33, 0.25);
+      });
+    });
+
+    function renderXrayWave(time) {
+      const rect = cogXrayCanvas.parentElement.getBoundingClientRect();
+      if (cogXrayCanvas.width !== Math.floor(rect.width) || cogXrayCanvas.height !== Math.floor(rect.height)) {
+        cogXrayCanvas.width = Math.floor(rect.width);
+        cogXrayCanvas.height = Math.floor(rect.height);
+      }
+      const w = cogXrayCanvas.width;
+      const h = cogXrayCanvas.height;
+      const t = time * 0.0012;
+      const palette = getPalette();
+
+      cogXrayCtx.clearRect(0, 0, w, h);
+      for (let wave = 0; wave < 3; wave++) {
+        cogXrayCtx.beginPath();
+        cogXrayCtx.strokeStyle = wave === 0 ? palette.lineSynapse : palette.gridStroke;
+        cogXrayCtx.lineWidth = wave === 0 ? 1.8 : 1;
+        for (let x = 0; x <= w; x += 12) {
+          const y = h * 0.5 + Math.sin(x * 0.008 + t + wave * 1.4) * (36 + wave * 18) * Math.cos(x * 0.003 - t * 0.5);
+          if (x === 0) cogXrayCtx.moveTo(x, y);
+          else cogXrayCtx.lineTo(x, y);
+        }
+        cogXrayCtx.stroke();
+      }
+      requestAnimationFrame(renderXrayWave);
+    }
+
+    /* ----------------------------------------------------------------------
+       6. SCROLL-LINKED KINETIC MARQUEE
+       ---------------------------------------------------------------------- */
+    const marqueeEl = document.getElementById('kinetic-marquee');
+    let marqueeOffset = 0;
+    let lastScrollY = window.scrollY;
+
+    function animateMarquee() {
+      const currentScroll = window.scrollY;
+      const scrollDelta = currentScroll - lastScrollY;
+      lastScrollY = currentScroll;
+
+      marqueeOffset -= 0.65 + Math.abs(scrollDelta) * 0.18;
+      const halfWidth = marqueeEl.scrollWidth / 2;
+      if (halfWidth > 0 && Math.abs(marqueeOffset) >= halfWidth) {
+        marqueeOffset = 0;
+      }
+      marqueeEl.style.transform = `translate3d(${marqueeOffset}px, 0, 0)`;
+      requestAnimationFrame(animateMarquee);
+    }
+
+    /* ----------------------------------------------------------------------
+       7. GENERATIVE CRYPTOGRAPHIC SIGIL SYNTHESIZER & REAL API SUBMISSION
+       ---------------------------------------------------------------------- */
+    const sigilCanvas = document.getElementById('sigil-canvas');
+    const sigilCtx = sigilCanvas.getContext('2d');
+    const sigilRoleTag = document.getElementById('sigil-role-tag');
+    const sigilHashTag = document.getElementById('sigil-hash-tag');
+    const sigilStatusBadge = document.getElementById('sigil-status-badge');
+    const emailInput = document.getElementById('node-email');
+    const orgInput = document.getElementById('node-org');
+    const seedForm = document.getElementById('seed-node-form');
+    const formFeedback = document.getElementById('form-feedback');
+    const copySigilBtn = document.getElementById('copy-sigil-btn');
+    const submitBtn = seedForm.querySelector('button[type="submit"]');
+
+    let selectedRole = 'STUDENT';
+    let isMinted = false;
+    let currentNodeHash = '0xCGK01';
+
+    function computeSeedHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0);
+    }
+
+    function drawSigil() {
+      const size = 280;
+      sigilCanvas.width = size * 2;
+      sigilCanvas.height = size * 2;
+      sigilCtx.setTransform(2, 0, 0, 2, 0, 0);
+      sigilCtx.clearRect(0, 0, size, size);
+
+      const seedStr = `${selectedRole}:${emailInput.value.trim() || 'cognikera-seed'}:${orgInput.value.trim()}`;
+      const seed = computeSeedHash(seedStr);
+      currentNodeHash = '0x' + seed.toString(16).toUpperCase().slice(0, 6);
+      sigilHashTag.textContent = `HASH: ${currentNodeHash}`;
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const palette = getPalette();
+
+      const roleSymmetry = {
+        STUDENT: 6,
+        EDUCATOR: 8,
+        PRINCIPAL: 12,
+        BUILDER: 5
+      }[selectedRole] || 6;
+
+      const rings = 3 + (seed % 3);
+
+      sigilCtx.strokeStyle = palette.gridStroke;
+      sigilCtx.lineWidth = 1;
+      sigilCtx.beginPath();
+      sigilCtx.arc(cx, cy, 114, 0, Math.PI * 2);
+      sigilCtx.stroke();
+
+      for (let r = 1; r <= rings; r++) {
+        const radius = 26 + r * (82 / rings);
+        const bitShift = (seed >> (r * 3)) & 15;
+        const twist = (bitShift / 15) * Math.PI;
+
+        sigilCtx.strokeStyle = r % 2 === 0 ? palette.nodeOrigami : palette.nodeActive;
+        sigilCtx.lineWidth = isMinted ? 2.1 : 1.5;
+
+        sigilCtx.beginPath();
+        for (let i = 0; i <= roleSymmetry; i++) {
+          const angle = (i / roleSymmetry) * Math.PI * 2 + twist;
+          const modRadius = radius + ((i % 2 === 0 ? 1 : -1) * (bitShift % 9));
+          const px = cx + Math.cos(angle) * modRadius;
+          const py = cy + Math.sin(angle) * modRadius;
+          if (i === 0) sigilCtx.moveTo(px, py);
+          else sigilCtx.lineTo(px, py);
+        }
+        sigilCtx.closePath();
+        sigilCtx.stroke();
+
+        for (let i = 0; i < roleSymmetry; i++) {
+          const angle = (i / roleSymmetry) * Math.PI * 2 + twist;
+          const modRadius = radius + ((i % 2 === 0 ? 1 : -1) * (bitShift % 9));
+          const px = cx + Math.cos(angle) * modRadius;
+          const py = cy + Math.sin(angle) * modRadius;
+
+          sigilCtx.fillStyle = isMinted ? palette.nodeOrigami : palette.nodeActive;
+          sigilCtx.beginPath();
+          sigilCtx.arc(px, py, isMinted ? 3.2 : 2.2, 0, Math.PI * 2);
+          sigilCtx.fill();
+        }
+      }
+
+      sigilCtx.fillStyle = palette.nodeActive;
+      sigilCtx.beginPath();
+      sigilCtx.arc(cx, cy, isMinted ? 6 : 4, 0, Math.PI * 2);
+      sigilCtx.fill();
+    }
+
+    document.querySelectorAll('.role-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach((b) => {
+          b.style.borderColor = 'var(--border-hairline)';
+          b.style.backgroundColor = 'transparent';
+          b.style.color = 'var(--text-secondary)';
+        });
+        btn.style.borderColor = 'var(--accent-primary)';
+        btn.style.backgroundColor = 'var(--accent-glow)';
+        btn.style.color = 'var(--text-primary)';
+
+        selectedRole = btn.getAttribute('data-role');
+        sigilRoleTag.textContent = `ROLE: ${selectedRole}`;
+        SoundEngine.playClick(720);
+        drawSigil();
+      });
+    });
+
+    emailInput.addEventListener('input', drawSigil);
+    orgInput.addEventListener('input', drawSigil);
+
+    // Real Form Submission via Web3Forms API + Firestore Persistence (No Faking)
+    seedForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const emailVal = emailInput.value.trim();
+      const orgVal = orgInput.value.trim();
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+      if (!emailValid) {
+        formFeedback.classList.remove('hidden');
+        formFeedback.style.borderColor = '#ef4444';
+        formFeedback.style.backgroundColor = 'rgba(239, 68, 68, 0.12)';
+        formFeedback.textContent = 'CALIBRATION ERROR // Please enter a valid institutional or personal email address.';
+        SoundEngine.playClick(260);
+        emailInput.focus();
+        return;
+      }
+
+      const originalBtnHTML = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = '0.7';
+      submitBtn.innerHTML = '<span>Transmitting Node to Server...</span>';
+
+      let deliveredViaWeb3Forms = false;
+      let savedViaCloudDB = false;
+      let errorDetail = '';
+
+      // 1. Attempt real email delivery via Web3Forms API if access key is configured
+      const hasWeb3Key = WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY !== 'YOUR_WEB3FORMS_ACCESS_KEY';
+      if (hasWeb3Key) {
+        try {
+          const response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: `New Cognikēra Seed Node Registration [${currentNodeHash}]`,
+              from_name: 'Cognikēra Waitlist',
+              email: emailVal,
+              role: selectedRole,
+              organization_or_city: orgVal || 'Not specified',
+              node_hash: currentNodeHash
+            })
+          });
+          const result = await response.json();
+          if (response.ok && result.success) {
+            deliveredViaWeb3Forms = true;
+          } else {
+            errorDetail = result.message || 'Web3Forms rejected request.';
+          }
+        } catch (err) {
+          errorDetail = err.message || 'Network error reaching Web3Forms API.';
+        }
+      }
+
+      // 2. Persist to Cloud Firestore collection (`artifacts/{appId}/public/data/waitlist_nodes`) if initialized
+      if (db && authUser) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'waitlist_nodes'), {
+            email: emailVal,
+            role: selectedRole,
+            organization: orgVal || null,
+            nodeHash: currentNodeHash,
+            userId: authUser.uid,
+            createdAt: serverTimestamp()
+          });
+          savedViaCloudDB = true;
+        } catch (err) {
+          console.error('Firestore write failed:', err);
+          if (!errorDetail) errorDetail = 'Database write failed.';
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.style.opacity = '1';
+      submitBtn.innerHTML = originalBtnHTML;
+
+      // 3. Honest status reporting: never fake success if neither transport succeeded
+      if (deliveredViaWeb3Forms || savedViaCloudDB) {
+        isMinted = true;
+        drawSigil();
+        sigilStatusBadge.textContent = 'MINTED • VERIFIED';
+        formFeedback.classList.remove('hidden');
+        formFeedback.style.borderColor = 'var(--accent-primary)';
+        formFeedback.style.backgroundColor = 'var(--accent-glow)';
+
+        const channels = [
+          deliveredViaWeb3Forms ? 'Email Dispatched' : null,
+          savedViaCloudDB ? 'Ledger Saved' : null
+        ].filter(Boolean).join(' + ');
+
+        formFeedback.innerHTML = `<strong>NODE REGISTERED [${currentNodeHash}] (${channels})</strong> — Reserved for <u>${emailVal}</u> (${selectedRole}).`;
+        copySigilBtn.classList.remove('hidden');
+        SoundEngine.playChime(523.25, 0.55);
+      } else {
+        // Honest fallback when WEB3FORMS_ACCESS_KEY is not yet configured & no DB active: offer real mailto dispatch
+        const mailSubject = encodeURIComponent(`Cognikēra Pilot Cohort 01 — Seed Node ${currentNodeHash}`);
+        const mailBody = encodeURIComponent(
+          `Hello Cognikēra Team,\n\nI would like to register my Seed Node for Pilot Cohort 01:\n\n• Role: ${selectedRole}\n• Email: ${emailVal}\n• School / City: ${orgVal || 'N/A'}\n• Generated Sigil Hash: ${currentNodeHash}\n\nSent from cognikēra coming-soon portal.`
+        );
+        const mailtoHref = `mailto:${FOUNDER_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
+
+        formFeedback.classList.remove('hidden');
+        formFeedback.style.borderColor = '#f59e0b';
+        formFeedback.style.backgroundColor = 'rgba(245, 158, 11, 0.12)';
+        formFeedback.innerHTML = `
+          <div class="space-y-2">
+            <div><strong>DIRECT DISPATCH REQUIRED</strong> — ${errorDetail ? errorDetail : 'Web3Forms API key is not configured yet.'} No fake entry was stored.</div>
+            <div>
+              <a href="${mailtoHref}" class="inline-flex items-center gap-2 underline font-semibold" style="color: var(--accent-primary);">
+                Click here to send your registration directly via Email (${FOUNDER_EMAIL}) →
+              </a>
+            </div>
+          </div>
+        `;
+        copySigilBtn.classList.remove('hidden');
+        SoundEngine.playClick(340);
+      }
+    });
+
+    copySigilBtn.addEventListener('click', () => {
+      const shareText = `cognikēra // Seed Node Key ${currentNodeHash} (${selectedRole}) — Reclaiming the Indian Classroom.`;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        copySigilBtn.textContent = 'COPIED TO CLIPBOARD ✓';
+        SoundEngine.playClick(880);
+        setTimeout(() => {
+          copySigilBtn.textContent = 'Copy Node Hash';
+        }, 2400);
+      } catch (err) {
+        copySigilBtn.textContent = currentNodeHash;
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    const telemetryMessages = [
+      'PILOT COHORT 01 // INITIALIZING SCHOOL-NATIVE NODES',
+      'DESIGNED IN INDIA // REPLACING ROTE WITH FIRST PRINCIPLES',
+      'TACTILE STEM SANDBOXES // NCERT & BEYOND',
+      'EMPOWERING TEACHERS AS CLASSROOM STUDIO MENTORS'
+    ];
+    let tickerIdx = 0;
+    const telemetryTickerEl = document.getElementById('telemetry-ticker');
+    setInterval(() => {
+      tickerIdx = (tickerIdx + 1) % telemetryMessages.length;
+      if (telemetryTickerEl) {
+        telemetryTickerEl.textContent = telemetryMessages[tickerIdx];
+      }
+    }, 4200);
+
+    /* ----------------------------------------------------------------------
+       8. BOOTSTRAP ON WINDOW LOAD & RESIZE
+       ---------------------------------------------------------------------- */
+    window.addEventListener('resize', () => {
+      initHeroCanvas();
+    });
+
+    window.onload = function () {
+      applyTheme(currentTheme);
+      initHeroCanvas();
+      drawSigil();
+      requestAnimationFrame(renderHeroCanvas);
+      requestAnimationFrame(renderXrayWave);
+      requestAnimationFrame(animateMarquee);
+    };
+  </script>
+</body>
+</html>
